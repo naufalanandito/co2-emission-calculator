@@ -12,7 +12,32 @@ const userData = {
 };
 console.log('Loaded userData:', userData);
 
+const carData = {
+  customer: {
+    "City Car": {
+      "Diesel": 10,
+      "Gasoline": 15
+    }
+  },
+  company: {
+    "Dyna Box": {
+      "Diesel": 7      
+    },
+    "Hino Wing Box": {
+      "Diesel": 4
+    }
+  }
+};
+
+// Map UI userType values to internal carData keys
+function getTypeKey() {
+  const raw = (userType && userType.value) ? userType.value.toLowerCase() : 'customer';
+  if (raw === 'business' || raw === 'toyota value chain' || raw === 'company') return 'company';
+  return 'customer';
+}
+
 const fuelType = document.getElementById('fuelType');
+const carType = document.getElementById('carType');
 const efficiency = document.getElementById('efficiency');
 const distance = document.getElementById('distance');
 const co2Result = document.getElementById('co2Result');
@@ -27,6 +52,7 @@ const companyName = document.getElementById('companyName');
 const companyList = document.getElementById('companyList');
 const donatedTrees = document.getElementById('donatedTrees');
 const offsetCO2 = document.getElementById('offsetCO2');
+const efficiencyNote = document.getElementById('efficiencyNote');
 
 // Toggle UI based on user type
 function updateUserTypeUI() {
@@ -62,6 +88,53 @@ function populateCompanyList() {
   }
 }
 
+// Populate carType options based on userType selection
+function populateCarTypes() {
+  carType.innerHTML = '';
+  const typeKey = getTypeKey();
+  if (carData[typeKey]) {
+    for (const ct of Object.keys(carData[typeKey])) {
+      const option = document.createElement('option');
+      option.value = ct;
+      option.textContent = ct;
+      carType.appendChild(option);
+    }
+    // Trigger population of fuel types for the first carType
+    populateFuelTypes();
+  }
+}
+
+function populateFuelTypes() {
+  fuelType.innerHTML = '';
+  const typeKey = getTypeKey();
+  const ct = carType.value;
+  if (carData[typeKey] && carData[typeKey][ct]) {
+    for (const ft of Object.keys(carData[typeKey][ct])) {
+      const option = document.createElement('option');
+      option.value = ft;
+      option.textContent = ft;
+      fuelType.appendChild(option);
+    }
+    // Set default efficiency based on the first fuel option
+    setDefaultEfficiency();
+  }
+}
+
+function setDefaultEfficiency() {
+  const typeKey = getTypeKey();
+  const ct = carType.value;
+  const ft = fuelType.value;
+  if (carData[typeKey] && carData[typeKey][ct] && carData[typeKey][ct][ft]) {
+    const eff = carData[typeKey][ct][ft];
+    efficiency.value = eff;
+    if (efficiencyNote) {
+      efficiencyNote.style.display = '';
+      efficiencyNote.textContent = "Below are the default efficiency (km/l) values for the chosen fuel type. You can change this to match your own vehicle's efficiency (km/l).";
+    }
+    calculateCO2();
+  }
+}
+
 function calculateCO2() {
   const eff = parseFloat(efficiency.value);
   const dist = parseFloat(distance.value);
@@ -84,7 +157,9 @@ function updateDonation(trees) {
   const treeCount = Math.ceil(trees * percent / 100);
   donationPercent.value = percent;
   donationTrees.value = treeCount;
-  donationAmount.textContent = (treeCount * 60000).toLocaleString('id-ID');
+  // flat price per tree for all users
+  const perTree = 77000;
+  donationAmount.textContent = (treeCount * perTree).toLocaleString('id-ID');
 }
 
 function updateVehicleData() {
@@ -198,17 +273,30 @@ donationPercent.addEventListener('input', () => {
 
 donationTrees.addEventListener('input', () => {
   const treeCount = parseInt(donationTrees.value);
-  donationAmount.textContent = (treeCount * 60000).toLocaleString('id-ID');
+  const perTree = 77000;
+  donationAmount.textContent = (treeCount * perTree).toLocaleString('id-ID');
 });
 
 plateNumber.addEventListener('input', updateVehicleData);
 userType.addEventListener('change', () => {
   updateUserTypeUI();
   updateVehicleData();
+  // When userType changes, repopulate car types
+  populateCarTypes();
 });
 
 companyName.addEventListener('input', updateVehicleData);
 
+carType.addEventListener('change', () => {
+  populateFuelTypes();
+});
+
+fuelType.addEventListener('change', () => {
+  setDefaultEfficiency();
+});
+
 // Initial setup
 updateUserTypeUI();
 populateCompanyList();
+// Populate car and fuel selects initially
+populateCarTypes();
