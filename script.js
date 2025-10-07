@@ -1,16 +1,16 @@
 
-const data = {
+const userData = {
   customer: {
     "B1234XYZ": { "2023": 1, "2024": 2 },
     "D5678ABC": { "2022": 3, "2023": 1, "2024": 1 },
   },
   company: {
     "Syncrum": { "impact": "syncrum-impact.jpeg", "certificate": "syncrum-certificate.jpeg" },
-    "Timex": { "impact": "timex-impact.jpeg", "certificate": "timex-certificate.jpeg" },
-    "Selog": { "impact": "selog-impact.jpeg", "certificate": "selog-certificate.jpeg" }
+    "Timex": { "impact": "", "certificate": "" },
+    "Selog": { "impact": "", "certificate": "" }
   }
 };
-console.log('Loaded data:', data);
+console.log('Loaded userData:', userData);
 
 const fuelType = document.getElementById('fuelType');
 const efficiency = document.getElementById('efficiency');
@@ -33,23 +33,32 @@ function updateUserTypeUI() {
   const type = userType.value;
   const customerContainer = document.getElementById('customerContainer');
   const businessContainer = document.getElementById('businessContainer');
+  const summary = document.getElementById('summaryResult');
+  const visuals = document.getElementById('companyVisuals');
   if (type === 'Customer') {
     customerContainer.style.display = '';
     businessContainer.style.display = 'none';
+    if (summary) summary.style.display = '';
+    if (visuals) visuals.style.display = 'none';
   } else {
     customerContainer.style.display = 'none';
     businessContainer.style.display = '';
+    if (summary) summary.style.display = 'none';
+    // Do not show company visuals immediately when switching to Business; wait until a company is selected
+    if (visuals) visuals.style.display = 'none';
   }
 }
 
 // Populate company datalist from data.company
 function populateCompanyList() {
-  // clear existing options
+  // Populate datalist from all companies in userData
   companyList.innerHTML = '';
-  for (const name of Object.keys(data.company)) {
-    const option = document.createElement('option');
-    option.value = name;
-    companyList.appendChild(option);
+  if (userData.company) {
+    for (const name of Object.keys(userData.company)) {
+      const option = document.createElement('option');
+      option.value = name;
+      companyList.appendChild(option);
+    }
   }
 }
 
@@ -83,15 +92,15 @@ function updateVehicleData() {
   if (type === 'Customer') {
     const plate = plateNumber.value.trim().toUpperCase();
     console.log('Plate entered:', plate);
-    console.log('Current customer data:', data.customer);
-    if (!data.customer || Object.keys(data.customer).length === 0) {
+    console.log('Current customer data:', userData.customer);
+    if (!userData.customer || Object.keys(userData.customer).length === 0) {
       console.warn('Customer data not loaded yet.');
       donatedTrees.textContent = '0';
       offsetCO2.textContent = '0';
       return;
     }
-    if (data.customer[plate]) {
-      const yearlyData = data.customer[plate];
+    if (userData.customer[plate]) {
+      const yearlyData = userData.customer[plate];
     console.log('Found yearlyData:', yearlyData);
     const currentYear = new Date().getFullYear();
     let totalTrees = 0;
@@ -114,17 +123,53 @@ function updateVehicleData() {
     // Business selected: lookup company
     const cname = companyName.value.trim();
     console.log('Company selected:', cname);
-    if (!data.company || Object.keys(data.company).length === 0) {
+    if (!userData.company || Object.keys(userData.company).length === 0) {
       console.warn('Company data not loaded yet.');
       donatedTrees.textContent = '0';
       offsetCO2.textContent = '0';
       return;
     }
-    if (data.company[cname]) {
-      const comp = data.company[cname];
+    if (userData.company[cname]) {
+      const comp = userData.company[cname];
       // If company stores impact as kg CO2 offsetted and certificate path
       const totalTrees = comp.trees || 0;
       const totalCO2 = comp.impact || 0;
+      // hide summary and show visuals populated with company images
+      const summaryEl = document.getElementById('summaryResult');
+      const visualsEl = document.getElementById('companyVisuals');
+      const impactImg = document.getElementById('companyImpactImg');
+      const certImg = document.getElementById('companyCertificateImg');
+      if (summaryEl) summaryEl.style.display = 'none';
+      if (visualsEl) visualsEl.style.display = '';
+      // Only set image src when provided, otherwise show friendly text placeholders
+      const impactText = document.getElementById('companyImpactText');
+      const certText = document.getElementById('companyCertificateText');
+      if (impactImg) {
+        if (comp.impact && comp.impact.trim() !== '') {
+          impactImg.style.display = '';
+          impactImg.src = comp.impact;
+          if (impactText) impactText.style.display = 'none';
+        } else {
+          impactImg.style.display = 'none';
+          if (impactText) {
+            impactText.style.display = '';
+            impactText.textContent = 'No impact status available for this company at the moment.';
+          }
+        }
+      }
+      if (certImg) {
+        if (comp.certificate && comp.certificate.trim() !== '') {
+          certImg.style.display = '';
+          certImg.src = comp.certificate;
+          if (certText) certText.style.display = 'none';
+        } else {
+          certImg.style.display = 'none';
+          if (certText) {
+            certText.style.display = '';
+            certText.textContent = 'No certificate available for this company at the moment.';
+          }
+        }
+      }
       donatedTrees.textContent = totalTrees;
       offsetCO2.textContent = totalCO2;
     } else {

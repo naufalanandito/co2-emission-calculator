@@ -31,9 +31,19 @@
       </datalist>
     </div>
 
-    <div class="result">
+    <div id="summaryResult" class="result">
       <p><strong>Number of Trees Donated:</strong> <span id="donatedTrees">0</span></p>
       <p><strong>Amount of CO<sup>2</sup> Offsetted:</strong> <span id="offsetCO2">0</span> kg</p>
+    </div>
+
+    <!-- Company visuals (hidden by default) -->
+    <div id="companyVisuals" style="display:none;" class="result">
+      <p><strong>Impact:</strong></p>
+      <img id="companyImpactImg" src="" alt="impact" style="max-width:100%;height:auto;display:block;" />
+      <p id="companyImpactText" style="display:none;color:#666;margin-top:8px;"></p>
+      <p><strong>Certificate:</strong></p>
+      <img id="companyCertificateImg" src="" alt="certificate" style="max-width:100%;height:auto;display:block;" />
+      <p id="companyCertificateText" style="display:none;color:#666;margin-top:8px;"></p>
     </div>
 
     <!-- Car Type -->
