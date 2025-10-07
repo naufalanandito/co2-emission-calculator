@@ -9,9 +9,27 @@
   <div class="container">
     <h2>Carbon Footprint Calculator</h2>
 
-    <!-- Vehicle Plate Number -->
-    <label>Vehicle Plate Number:</label>
-    <input type="text" id="plateNumber" placeholder="Enter your vehicle plate number" />
+    <!-- User Type -->
+    <label>User Type:</label>
+    <select id="userType">
+      <option value="Customer">Customer</option>
+      <option value="Business">Toyota Value Chain</option>
+    </select>
+
+    <!-- Customer: Vehicle Plate Number -->
+    <div id="customerContainer">
+      <label>Vehicle Plate Number:</label>
+      <input type="text" id="plateNumber" placeholder="Enter your vehicle plate number" />
+    </div>
+
+    <!-- Business: Company Name (searchable) -->
+    <div id="businessContainer" style="display:none;">
+      <label>Company Name:</label>
+      <input list="companyList" id="companyName" placeholder="Select or search company" />
+      <datalist id="companyList">
+        <!-- Options populated from script.js -->
+      </datalist>
+    </div>
 
     <div class="result">
       <p><strong>Number of Trees Donated:</strong> <span id="donatedTrees">0</span></p>
