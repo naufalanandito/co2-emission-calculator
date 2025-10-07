@@ -32,8 +32,17 @@
     </div>
 
     <div id="summaryResult" class="result">
-      <p><strong>Number of Trees Donated:</strong> <span id="donatedTrees">0</span></p>
-      <p><strong>Amount of CO<sup>2</sup> Offsetted:</strong> <span id="offsetCO2">0</span> kg</p>
+      <!-- Vehicle/company certificate shown above the numeric summary -->
+      <div id="customerCertificate" style="margin-bottom:8px;">
+        <p><strong>Certificate:</strong></p>
+        <img id="customerCertificateImg" src="" alt="certificate" style="max-width:100%;height:auto;display:none;" />
+        <p id="customerCertificateText" style="display:none;color:#666;margin-top:6px;"></p>
+      </div>
+
+      <div id="summaryNumbers">
+        <p><strong>Number of Trees Donated:</strong> <span id="donatedTrees">0</span></p>
+        <p><strong>Amount of CO<sup>2</sup> Offsetted:</strong> <span id="offsetCO2">0</span> kg</p>
+      </div>
     </div>
 
     <!-- Company visuals (hidden by default) -->

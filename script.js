@@ -1,8 +1,14 @@
 
 const userData = {
   customer: {
-    "B1234XYZ": { "2023": 1, "2024": 2 },
-    "D5678ABC": { "2022": 3, "2023": 1, "2024": 1 },
+    "B1234XYZ": {
+      "year": { "2023": 1, "2024": 2 },
+      "certificate": "B1234XYZ-certificate.jpeg",
+    },
+    "D5678ABC": {
+      "year": { "2022": 3, "2023": 1, "2024": 1 },
+      "certificate": "",
+    }
   },
   company: {
     "Syncrum": { "impact": "syncrum-impact.jpeg", "certificate": "syncrum-certificate.jpeg" },
@@ -64,7 +70,9 @@ function updateUserTypeUI() {
   if (type === 'Customer') {
     customerContainer.style.display = '';
     businessContainer.style.display = 'none';
-    if (summary) summary.style.display = '';
+    // only show summaryResult if a plate is already entered
+    const plateVal = plateNumber && plateNumber.value ? plateNumber.value.trim() : '';
+    if (summary) summary.style.display = plateVal ? '' : 'none';
     if (visuals) visuals.style.display = 'none';
   } else {
     customerContainer.style.display = 'none';
@@ -168,31 +176,58 @@ function updateVehicleData() {
     const plate = plateNumber.value.trim().toUpperCase();
     console.log('Plate entered:', plate);
     console.log('Current customer data:', userData.customer);
+    // If no plate entered, hide entire summaryResult to remove layout gap
+    const summaryResultEl = document.getElementById('summaryResult');
+    const certImg = document.getElementById('customerCertificateImg');
+    const certText = document.getElementById('customerCertificateText');
+    if (!plate) {
+      if (summaryResultEl) summaryResultEl.style.display = 'none';
+      // hide certificate area as well
+      if (certImg) certImg.style.display = 'none';
+      if (certText) certText.style.display = 'none';
+      return;
+    }
     if (!userData.customer || Object.keys(userData.customer).length === 0) {
       console.warn('Customer data not loaded yet.');
-      donatedTrees.textContent = '0';
-      offsetCO2.textContent = '0';
+      if (summaryNumbers) summaryNumbers.style.display = 'none';
       return;
     }
     if (userData.customer[plate]) {
-      const yearlyData = userData.customer[plate];
-    console.log('Found yearlyData:', yearlyData);
-    const currentYear = new Date().getFullYear();
-    let totalTrees = 0;
-    let totalCO2 = 0;
-    for (const [year, numTrees] of Object.entries(yearlyData)) {
-      totalTrees += numTrees;
-      const yearDiff = currentYear - parseInt(year);
-      if (yearDiff > 0) {
-        totalCO2 += yearDiff * numTrees * 30;
+      const entry = userData.customer[plate];
+      const yearlyData = entry.year || entry; // support old/new shapes
+      console.log('Found yearlyData:', yearlyData);
+      const currentYear = new Date().getFullYear();
+      let totalTrees = 0;
+      let totalCO2 = 0;
+      for (const [year, numTrees] of Object.entries(yearlyData)) {
+        totalTrees += numTrees;
+        const yearDiff = currentYear - parseInt(year);
+        if (yearDiff > 0) {
+          totalCO2 += yearDiff * numTrees * 30;
+        }
       }
-    }
-    donatedTrees.textContent = totalTrees;
-    offsetCO2.textContent = totalCO2;
+  if (summaryResultEl) summaryResultEl.style.display = '';
+      donatedTrees.textContent = totalTrees;
+      offsetCO2.textContent = totalCO2;
+      // show certificate if available
+      if (entry.certificate && entry.certificate.trim() !== '') {
+        if (certImg) {
+          certImg.src = entry.certificate;
+          certImg.style.display = '';
+        }
+        if (certText) certText.style.display = 'none';
+      } else {
+        if (certImg) certImg.style.display = 'none';
+        if (certText) {
+          certText.style.display = '';
+          certText.textContent = 'No certificate available for this vehicle.';
+        }
+      }
     } else {
       console.log('Plate not found in customer data');
-      donatedTrees.textContent = '0';
-      offsetCO2.textContent = '0';
+      if (summaryResultEl) summaryResultEl.style.display = 'none';
+      if (certImg) certImg.style.display = 'none';
+      if (document.getElementById('customerCertificateText')) document.getElementById('customerCertificateText').style.display = 'none';
     }
   } else {
     // Business selected: lookup company
